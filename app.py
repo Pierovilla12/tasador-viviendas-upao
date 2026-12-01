@@ -27,8 +27,22 @@ import streamlit as st
 # CONFIGURACIÓN GENERAL
 # =============================================================================
 BASE_DIR = Path(__file__).resolve().parent
-RUTA_MODELO = BASE_DIR / "models" / "modelo_viviendas.joblib"
-RUTA_DATOS = BASE_DIR / "data" / "house_prices.csv"
+
+
+def _primera_que_exista(*rutas: Path) -> Path:
+    """Acepta los archivos dentro de su carpeta (models/, data/) o sueltos en la raíz."""
+    for ruta in rutas:
+        if ruta.exists():
+            return ruta
+    return rutas[0]
+
+
+RUTA_MODELO = _primera_que_exista(
+    BASE_DIR / "models" / "modelo_viviendas.joblib", BASE_DIR / "modelo_viviendas.joblib"
+)
+RUTA_DATOS = _primera_que_exista(
+    BASE_DIR / "data" / "house_prices.csv", BASE_DIR / "house_prices.csv"
+)
 
 OBJETIVO = "SalePrice"
 TOPE_P95 = 327_300      # Percentil 95 de SalePrice en entrenamiento (filtro de outliers)
